@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Streakr — Build habits that burn</title>
+<meta name="description" content="A gamified daily habit tracker. Keep the flame alive." />
+<meta name="theme-color" content="#FF6B35" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2314110F'/%3E%3Cpath d='M50 15c-2 12-16 18-16 33 0 14 11 23 16 23s16-9 16-23c0-5-2-8-4-10 0 4-2 7-4 8 2-7-2-13-7-17 1 5-1 8-4 10 1-8-1-16 4-24z' fill='%23FF6B35'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2314110F'/%3E%3Cpath d='M50 15c-2 12-16 18-16 33 0 14 11 23 16 23s16-9 16-23c0-5-2-8-4-10 0 4-2 7-4 8 2-7-2-13-7-17 1 5-1 8-4 10 1-8-1-16 4-24z' fill='%23FF6B35'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./style.css?v=2" />
+</head>
+<body>
+
+<div class="app">
+
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" fill="none"><path d="M50 12c-3 15-20 22-20 41 0 17 14 28 20 28s20-11 20-28c0-6-2-11-5-14 1 6-2 10-6 12 3-10-2-17-9-23 1 7-1 11-6 14 1-11-1-21 6-30z" fill="url(#g1)"/><defs><linearGradient id="g1" x1="30" y1="12" x2="70" y2="81"><stop stop-color="#FFB627"/><stop offset="1" stop-color="#E8491E"/></linearGradient></defs></svg>
+      <span class="brand-word">streak<b>r</b></span>
+    </div>
+
+    <div class="level-chip">
+      <div class="level-badge" id="sidebar-level">1</div>
+      <div class="level-info">
+        <div class="xp-label"><span id="xp-current">0 XP</span><span id="xp-next">100 XP</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-section-label">Your habits</div>
+      <ul class="habit-list" id="habit-list" aria-live="polite"></ul>
+    </div>
+
+    <button class="add-habit-btn" id="open-add-habit">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New habit
+    </button>
+
+    <div class="sidebar-footer">
+      <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle dark and light theme">
+        <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.5 12H2.3M21.7 12h-2.2M6 6l-1.5-1.5M19.5 19.5 18 18M18 6l1.5-1.5M4.5 19.5 6 18" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="open-notify" title="Reminders" aria-label="Set up daily reminder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+      <button class="icon-btn" id="open-share" title="Share your stats" aria-label="Share your stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="main">
+
+    <div class="topbar">
+      <button class="icon-btn" id="open-sidebar" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <span class="brand-word">streak<b>r</b></span>
+    </div>
+
+    <!-- HERO: overall streak + flame -->
+    <section class="hero">
+      <div class="flame-stage"><canvas id="flame-canvas" width="256" height="304" aria-hidden="true"></canvas></div>
+      <div>
+        <p class="hero-title" id="hero-title">Current overall streak</p>
+        <div class="streak-count" id="hero-streak"><span id="hero-streak-num">0</span><span class="unit">days</span></div>
+        <p class="hero-sub" id="hero-sub">Complete a habit today to start the fire.</p>
+        <div class="freeze-row">
+          <span class="freeze-pill" title="Streak freezes protect a streak if you miss a day">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 6l14 12M19 6 5 18M2 12h20"/></svg>
+            <span id="freeze-count">0</span><span id="freeze-label">freezes</span>
+          </span>
+          <button class="use-freeze-btn" id="use-freeze-btn" disabled>Use a freeze on today</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TODAY -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Today</h2>
+        <span class="sub" id="today-date"></span>
+      </div>
+      <div class="today-grid" id="today-grid"></div>
+    </section>
+
+    <!-- HEATMAP -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Consistency</h2>
+        <select id="heatmap-habit-select" class="chip-btn" style="cursor:pointer;padding:6px 10px;"></select>
+      </div>
+      <div class="heatmap-card">
+        <div class="heatmap-scroll">
+          <svg id="heatmap-svg" width="100%" height="132" role="img" aria-label="Daily completion heatmap"></svg>
+        </div>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <span class="sq" style="background:var(--surface-2)"></span>
+          <span class="sq" style="background:color-mix(in srgb, var(--ember) 30%, var(--surface-2))"></span>
+          <span class="sq" style="background:color-mix(in srgb, var(--ember) 60%, var(--surface-2))"></span>
+          <span class="sq" style="background:var(--ember)"></span>
+          <span class="sq" style="background:var(--gold)"></span>
+          <span>More</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="section">
+      <div class="section-head"><h2>Achievements</h2><span class="sub" id="achv-count"></span></div>
+      <div class="badge-grid" id="badge-grid"></div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Leaderboard</h2>
+        <span class="sub">Live across open tabs/devices (demo sync)</span>
+      </div>
+      <div class="leaderboard" id="leaderboard"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════ ADD/EDIT HABIT MODAL ══════════════ -->
+<div class="modal-scrim" id="habit-modal-scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <h3 id="habit-modal-title">New habit</h3>
+    <p class="modal-sub">What are you going to show up for, every day?</p>
+    <form id="habit-form">
+      <div class="field">
+        <label for="habit-name">Habit name</label>
+        <input type="text" id="habit-name" maxlength="40" placeholder="e.g. Read 10 pages" required />
+      </div>
+      <div class="field">
+        <label>Icon</label>
+        <div class="icon-row" id="icon-row"></div>
+      </div>
+      <div class="field">
+        <label>Color</label>
+        <div class="swatch-row" id="swatch-row"></div>
+      </div>
+      <input type="hidden" id="habit-id" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-habit">Cancel</button>
+        <button type="button" class="btn btn-ghost" id="delete-habit" style="display:none;color:var(--danger);border-color:var(--danger);">Delete</button>
+        <button type="submit" class="btn btn-primary">Save habit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════ NOTIFICATIONS MODAL ══════════════ -->
+<div class="modal-scrim" id="notify-modal-scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notify-title">
+    <h3 id="notify-title">Daily check-in</h3>
+    <p class="modal-sub">Streakr can nudge you before the day resets your streaks.</p>
+    <div class="field">
+      <label for="reminder-time">Reminder time</label>
+      <input type="text" id="reminder-time" placeholder="e.g. 20:30" value="20:00" />
+    </div>
+    <p class="modal-sub" id="notify-status" style="margin-top:-4px;">Notifications aren't enabled yet.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="close-notify">Close</button>
+      <button type="button" class="btn btn-primary" id="enable-notify">Enable reminders</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SHARE MODAL ══════════════ -->
+<div class="modal-scrim" id="share-modal-scrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" style="max-width:400px;">
+    <h3 id="share-title">Share your streak</h3>
+    <p class="modal-sub">A card, rendered on the spot — nothing leaves your device.</p>
+    <div id="share-canvas-wrap"><canvas id="share-canvas" width="1080" height="1350"></canvas></div>
+    <div class="modal-actions" style="justify-content:center;">
+      <button type="button" class="btn btn-ghost" id="close-share">Close</button>
+      <button type="button" class="btn btn-primary" id="download-share">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+        Download PNG
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LEVEL-UP CELEBRATION ══════════════ -->
+<div id="celebration-overlay">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="celebration-content">
+    <div class="level-reveal" id="celebration-level">2</div>
+    <h2>Level up!</h2>
+    <p id="celebration-copy">You're building real momentum.</p>
+    <button class="btn btn-primary" id="celebration-close">Keep going</button>
+  </div>
+</div>
+
+<!-- ══════════════ ACHIEVEMENT UNLOCK TOAST ══════════════ -->
+<div id="unlock-toast">
+  <div id="unlock-toast-icon"></div>
+  <div>
+    <div><b id="unlock-toast-name">Badge</b></div>
+    <div class="toast-sub" id="unlock-toast-desc">Achievement unlocked</div>
+  </div>
+</div>
+
+<div id="toast-stack"></div>
+<div id="heatmap-tooltip"></div>
+
+<!-- tiny audio blip for level-up, synthesized — no external asset needed -->
+<script type="module" src="./script.js"></script>
+</body>
+</html>
